@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 实验室 · lianbinkyle</title><style>*{box-sizing:border-box}body{max-width:1100px;padding:0 5vw 5rem;margin:auto;background:#10151c;color:#eff4fa;font:17px/1.7 system-ui,sans-serif}nav,footer{display:flex;gap:1em;flex-wrap:wrap;border-bottom:1px solid #374456;padding:24px 0}footer{margin-top:60px}a{text-decoration:none;color:inherit}nav a:first-child,footer a:first-child{margin-right:auto;color:#b7ff78;font-weight:800}header{margin:7vh 0 4vh}small,output{font:600 15px monospace;color:#b7ff78}h1{font-size:clamp(35px,6vw,74px);line-height:1.15;margin:15px 0;letter-spacing:-.04em}p{color:#c0ccda;max-width:65ch}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}section>a,article,textarea,pre{display:block;background:#1b2430;border:1px solid #354455;border-radius:16px;padding:22px}article{margin:10px 0}h2{margin-top:2rem}article h2{margin-top:0}strong{display:block;font-size:24px;margin:15px 0}a:hover,section a:hover{color:#b7ff78;border-color:#b7ff78}button,.cta{display:inline-block;background:#b7ff78;color:#10151c;border:1px solid #b7ff78;border-radius:30px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;margin:6px 8px 6px 0}button:hover,.cta:hover{background:#10151c;color:#b7ff78}textarea,canvas{width:100%;color:white;font:16px monospace}canvas{display:block;max-width:700px;background:#202e40;border-radius:14px;cursor:crosshair;margin:20px 0}pre{overflow:auto}input{accent-color:#b7ff78}</style>
+<nav><a href="https://lianbinkyle.github.io/website/">LIANBINKYLE /</a><a href="https://lianbinkyle.github.io/portfolio/">作品展示</a><a href="https://lianbinkyle.github.io/game/">游戏大厅</a><a href="https://lianbinkyle.github.io/tools/">实用工具</a><a href="https://lianbinkyle.github.io/learning/">学习笔记</a></nav>
+<header><small>LIANBINKYLE / AI-PROJECTS</small><h1>K 近邻分类实验</h1><p>移动测试点，看看 K 近邻算法如何分类。</p></header>
+<main><p>点击图中任意位置移动白点。连线指向最近的 K 个样本，票数多的一类胜出。</p>
+<label>K 值 <input id="k" type="range" min="1" max="9" step="2" value="3"></label>
+<canvas width="800" height="440" id="plot" aria-label="两类样本和待分类点"></canvas><output id="result"></output>
+<p>试试把 K 从 3 调到 5。白点没动，参与投票的样本却变了。这里用二维欧氏距离计算远近，样本为演示数据。</p>
+<script>
+const pts=[[40,90],[90,60],[145,110],[170,175],[190,95],[260,70],[310,160],[355,120],[235,115],[210,145],[270,180],[130,150]],p=document.querySelector('#plot'),k=document.querySelector('#k'),c=p.getContext('2d')
+let x=200,y=120
+c.scale(2,2)
+function draw(){
+let near=pts.map(([a,b],i)=>({a,b,i,d:Math.hypot(x-a,y-b)})).sort((a,b)=>a.d-b.d).slice(0,+k.value),n=near.filter(v=>v.i<6).length
+c.clearRect(0,0,400,220);c.strokeStyle='white'
+for(let v of near){c.beginPath();c.moveTo(x,y);c.lineTo(v.a,v.b);c.stroke()}
+function dot(a,b,color){c.fillStyle=color;c.beginPath();c.arc(a,b,6,0,7);c.fill()}
+pts.forEach(([a,b],i)=>{if(i<6)dot(a,b,'#b7ff78');else{c.fillStyle='#ff9468';c.fillRect(a-6,b-6,12,12)}})
+dot(x,y,'white')
+document.querySelector('#result').textContent='K = '+k.value+' · 绿圆 '+n+' 票 · 橙方 '+(k.value-n)+' 票 · 预测为'+(n>k.value/2?'绿圆':'橙方')}
+p.onclick=e=>{x=e.offsetX*400/p.clientWidth;y=e.offsetY*220/p.clientHeight;draw()};k.oninput=draw;draw()
+</script></main><footer><a href="https://github.com/lianbinkyle/ai-projects">查看源码 ↗</a><a href="https://github.com/lianbinkyle/">GitHub · @lianbinkyle</a></footer></html>
